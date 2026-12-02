@@ -1,0 +1,202 @@
+const token = localStorage.getItem("negocio_token");
+if (!token) window.location.href = "/negocio/login.html";
+
+const authHeaders = {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+};
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+function formatPrice(price) {
+  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(price);
+}
+
+async function handleAuthFailure(res) {
+  if (res.status === 401) {
+    localStorage.removeItem("negocio_token");
+    window.location.href = "/negocio/login.html";
+    return true;
+  }
+  return false;
+}
+
+document.getElementById("logout-btn").addEventListener("click", () => {
+  localStorage.removeItem("negocio_token");
+  window.location.href = "/negocio/login.html";
+});
+
+// --- Datos de la tienda ---
+const storeForm = document.getElementById("store-form");
+const storeError = document.getElementById("store-error");
+const storeSuccess = document.getElementById("store-success");
+
+async function loadStore() {
+  const res = await fetch("/api/business/me", { headers: authHeaders });
+  if (await handleAuthFailure(res)) return;
+  const { business } = await res.json();
+
+  document.getElementById("business-name").textContent = business.name;
+  document.getElementById("s-name").value = business.name || "";
+  document.getElementById("s-category").value = business.category || "";
+  document.getElementById("s-description").value = business.description || "";
+  document.getElementById("s-logo").value = business.logo_url || "";
+  document.getElementById("s-phone").value = business.phone || "";
+  document.getElementById("s-address").value = business.address || "";
+}
+
+storeForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  storeError.style.display = "none";
+  storeSuccess.style.display = "none";
+
+  const payload = {
+    name: document.getElementById("s-name").value.trim(),
+    category: document.getElementById("s-category").value.trim(),
+    description: document.getElementById("s-description").value.trim(),
+    logo_url: document.getElementById("s-logo").value.trim(),
+    phone: document.getElementById("s-phone").value.trim(),
+    address: document.getElementById("s-address").value.trim(),
+  };
+
+  const res = await fetch("/api/business/me", {
+    method: "PATCH",
+    headers: authHeaders,
+    body: JSON.stringify(payload),
+  });
+  if (await handleAuthFailure(res)) return;
+  const data = await res.json();
+
+  if (!res.ok) {
+    storeError.textContent = data.error || "No se pudo guardar";
+    storeError.style.display = "block";
+    return;
+  }
+
+  document.getElementById("business-name").textContent = payload.name;
+  storeSuccess.textContent = "Cambios guardados.";
+  storeSuccess.style.display = "block";
+});
+
+// --- Productos ---
+const productForm = document.getElementById("product-form");
+const productError = document.getElementById("product-error");
+const productRows = document.getElementById("product-rows");
+const productSubmitBtn = document.getElementById("product-submit-btn");
+const productCancelBtn = document.getElementById("product-cancel-btn");
+const productFormTitle = document.getElementById("product-form-title");
+
+function resetProductForm() {
+  productForm.reset();
+  document.getElementById("p-id").value = "";
+  document.getElementById("p-active").checked = true;
+  productFormTitle.textContent = "Agregar producto";
+  productSubmitBtn.textContent = "Agregar producto";
+  productCancelBtn.style.display = "none";
+}
+
+function fillProductForm(p) {
+  document.getElementById("p-id").value = p.id;
+  document.getElementById("p-name").value = p.name;
+  document.getElementById("p-description").value = p.description || "";
+  document.getElementById("p-price").value = p.price;
+  document.getElementById("p-category").value = p.category || "";
+  document.getElementById("p-stock").value = p.stock;
+  document.getElementById("p-image").value = p.image_url || "";
+  document.getElementById("p-active").checked = !!p.active;
+  productFormTitle.textContent = "Editar producto";
+  productSubmitBtn.textContent = "Guardar cambios";
+  productCancelBtn.style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadProducts() {
+  const res = await fetch("/api/business/products", { headers: authHeaders });
+  if (await handleAuthFailure(res)) return;
+  const { products } = await res.json();
+
+  if (!products.length) {
+    productRows.innerHTML = `<tr><td colspan="6" class="loading">Aún no tienes productos.</td></tr>`;
+    return;
+  }
+
+  productRows.innerHTML = products
+    .map(
+      (p) => `
+      <tr>
+        <td>${escapeHtml(p.name)}</td>
+        <td>${escapeHtml(p.category || "—")}</td>
+        <td>${formatPrice(p.price)}</td>
+        <td>${p.stock}</td>
+        <td><span class="badge ${p.active ? "active" : "inactive"}">${p.active ? "Visible" : "Oculto"}</span></td>
+        <td>
+          <div class="row-actions">
+            <button class="btn btn-secondary btn-sm" data-edit="${p.id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-delete="${p.id}">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join("");
+
+  productRows.querySelectorAll("[data-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = products.find((x) => String(x.id) === btn.dataset.edit);
+      if (p) fillProductForm(p);
+    });
+  });
+
+  productRows.querySelectorAll("[data-delete]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("¿Eliminar este producto?")) return;
+      const res = await fetch(`/api/business/products/${btn.dataset.delete}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      if (await handleAuthFailure(res)) return;
+      loadProducts();
+    });
+  });
+}
+
+productCancelBtn.addEventListener("click", resetProductForm);
+
+productForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  productError.style.display = "none";
+
+  const id = document.getElementById("p-id").value;
+  const payload = {
+    name: document.getElementById("p-name").value.trim(),
+    description: document.getElementById("p-description").value.trim(),
+    price: document.getElementById("p-price").value,
+    category: document.getElementById("p-category").value.trim(),
+    stock: document.getElementById("p-stock").value,
+    image_url: document.getElementById("p-image").value.trim(),
+    active: document.getElementById("p-active").checked,
+  };
+
+  const url = id ? `/api/business/products/${id}` : "/api/business/products";
+  const method = id ? "PATCH" : "POST";
+
+  const res = await fetch(url, { method, headers: authHeaders, body: JSON.stringify(payload) });
+  if (await handleAuthFailure(res)) return;
+  const data = await res.json();
+
+  if (!res.ok) {
+    productError.textContent = data.error || "No se pudo guardar el producto";
+    productError.style.display = "block";
+    return;
+  }
+
+  resetProductForm();
+  loadProducts();
+});
+
+loadStore();
+loadProducts();
