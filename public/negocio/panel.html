@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mi negocio — Mercado Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="panel-header">
+  <div class="container">
+    <div class="panel-title">
+      Panel de negocio
+      <span id="business-name">Cargando...</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="logout-btn">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="panel-body">
+  <div class="container panel-grid with-form">
+
+    <div class="card">
+      <h2>Datos de mi tienda</h2>
+      <div class="form-error" id="store-error"></div>
+      <div class="form-success" id="store-success"></div>
+      <form id="store-form">
+        <div class="field">
+          <label for="s-name">Nombre</label>
+          <input type="text" id="s-name" required />
+        </div>
+        <div class="field">
+          <label for="s-category">Categoría</label>
+          <input type="text" id="s-category" placeholder="Ej. Restaurante, Estética, Ropa" required />
+        </div>
+        <div class="field">
+          <label for="s-description">Descripción</label>
+          <textarea id="s-description"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-logo">URL del logo</label>
+          <input type="url" id="s-logo" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="s-phone">Teléfono</label>
+          <input type="text" id="s-phone" />
+        </div>
+        <div class="field">
+          <label for="s-address">Dirección</label>
+          <input type="text" id="s-address" />
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 id="product-form-title">Agregar producto</h2>
+      <div class="form-error" id="product-error"></div>
+      <form id="product-form">
+        <input type="hidden" id="p-id" />
+        <div class="field">
+          <label for="p-name">Nombre del producto</label>
+          <input type="text" id="p-name" required />
+        </div>
+        <div class="field">
+          <label for="p-description">Descripción</label>
+          <textarea id="p-description"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-price">Precio</label>
+          <input type="number" id="p-price" min="0" step="0.01" required />
+        </div>
+        <div class="field">
+          <label for="p-category">Categoría</label>
+          <input type="text" id="p-category" placeholder="Ej. Postres, Cortes, Camisas" />
+        </div>
+        <div class="field">
+          <label for="p-stock">Existencias</label>
+          <input type="number" id="p-stock" min="0" step="1" value="0" />
+        </div>
+        <div class="field">
+          <label for="p-image">URL de imagen</label>
+          <input type="url" id="p-image" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label class="checkbox-label"><input type="checkbox" id="p-active" checked /> Visible en el catálogo</label>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary" id="product-submit-btn">Agregar producto</button>
+          <button type="button" class="btn btn-secondary" id="product-cancel-btn" style="display:none">Cancelar</button>
+        </div>
+      </form>
+
+      <div style="margin-top: 28px">
+        <h2>Mis productos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="product-rows">
+              <tr><td colspan="6" class="loading">Cargando productos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="/js/negocio-panel.js"></script>
+</body>
+</html>

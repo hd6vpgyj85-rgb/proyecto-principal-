@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mercado Local — Catálogo de negocios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="logo">Mercado<span>Local</span></a>
+    <a href="/negocio/login.html" class="header-link">Soy un negocio</a>
+  </div>
+</header>
+
+<section class="search-section">
+  <div class="container">
+    <h1>Encuentra productos de negocios cerca de ti</h1>
+    <p>Busca, filtra y descubre lo que ofrecen las tiendas de tu localidad.</p>
+
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Buscar productos... (ej. pastel de chocolate, corte de cabello)" />
+    </div>
+
+    <div class="filters">
+      <select id="filter-category">
+        <option value="">Todas las categorías</option>
+      </select>
+      <select id="filter-business">
+        <option value="">Todos los negocios</option>
+      </select>
+      <div class="price-range">
+        <input type="number" id="filter-min" placeholder="Mín $" min="0" />
+        <span>—</span>
+        <input type="number" id="filter-max" placeholder="Máx $" min="0" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="catalog-section">
+  <div class="container">
+    <p class="results-count" id="results-count"></p>
+    <div id="product-grid" class="product-grid"></div>
+  </div>
+</section>
+
+<script src="/js/catalog.js"></script>
+</body>
+</html>

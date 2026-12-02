@@ -1,0 +1,94 @@
+const grid = document.getElementById("product-grid");
+const resultsCount = document.getElementById("results-count");
+const searchInput = document.getElementById("search-input");
+const categorySelect = document.getElementById("filter-category");
+const businessSelect = document.getElementById("filter-business");
+const minInput = document.getElementById("filter-min");
+const maxInput = document.getElementById("filter-max");
+
+function formatPrice(price) {
+  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(price);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+function renderProducts(products) {
+  if (!products.length) {
+    grid.innerHTML = `<div class="empty-state">No encontramos productos con esos filtros.</div>`;
+    resultsCount.textContent = "";
+    return;
+  }
+
+  resultsCount.textContent = `${products.length} producto${products.length === 1 ? "" : "s"}`;
+
+  grid.innerHTML = products
+    .map((p) => {
+      const image = p.image_url
+        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+        : `<div class="product-image empty">Sin imagen</div>`;
+
+      return `
+        <div class="product-card">
+          <div class="product-image">${image}</div>
+          <div class="product-body">
+            <span class="product-business">${escapeHtml(p.business_name)}</span>
+            <span class="product-name">${escapeHtml(p.name)}</span>
+            <p class="product-desc">${escapeHtml(p.description || "")}</p>
+            <span class="product-price">${formatPrice(p.price)}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+async function loadFilters() {
+  const [catRes, bizRes] = await Promise.all([
+    fetch("/api/categories").then((r) => r.json()),
+    fetch("/api/businesses").then((r) => r.json()),
+  ]);
+
+  categorySelect.innerHTML =
+    `<option value="">Todas las categorías</option>` +
+    catRes.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+  businessSelect.innerHTML =
+    `<option value="">Todos los negocios</option>` +
+    bizRes.businesses
+      .map((b) => `<option value="${escapeHtml(b.slug)}">${escapeHtml(b.name)}</option>`)
+      .join("");
+}
+
+async function loadProducts() {
+  const params = new URLSearchParams();
+  if (searchInput.value.trim()) params.set("q", searchInput.value.trim());
+  if (categorySelect.value) params.set("category", categorySelect.value);
+  if (businessSelect.value) params.set("negocio", businessSelect.value);
+  if (minInput.value) params.set("min", minInput.value);
+  if (maxInput.value) params.set("max", maxInput.value);
+
+  grid.innerHTML = `<div class="loading">Cargando productos...</div>`;
+
+  const res = await fetch(`/api/catalog?${params.toString()}`);
+  const data = await res.json();
+  renderProducts(data.products || []);
+}
+
+let debounceTimer;
+function scheduleReload() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(loadProducts, 300);
+}
+
+searchInput.addEventListener("input", scheduleReload);
+minInput.addEventListener("input", scheduleReload);
+maxInput.addEventListener("input", scheduleReload);
+categorySelect.addEventListener("change", loadProducts);
+businessSelect.addEventListener("change", loadProducts);
+
+loadFilters();
+loadProducts();
