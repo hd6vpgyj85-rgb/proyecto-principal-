@@ -29,3 +29,10 @@ create table if not exists products (
 create index if not exists idx_products_business on products(business_id);
 create index if not exists idx_products_category on products(category);
 create index if not exists idx_products_active on products(active);
+
+-- El backend accede siempre con la service_role key (nunca con la anon/publishable),
+-- así que le damos acceso total a las tablas de esta app.
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
