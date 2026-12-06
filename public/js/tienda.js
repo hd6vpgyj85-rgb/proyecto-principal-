@@ -51,7 +51,7 @@ function renderProducts(products) {
         : `<div class="product-image empty">Sin imagen</div>`;
 
       return `
-        <div class="product-card">
+        <div class="product-card" data-id="${p.id}" role="button" tabindex="0">
           <div class="product-image">${image}</div>
           <div class="product-body">
             <span class="product-name">${escapeHtml(p.name)}</span>
@@ -62,6 +62,20 @@ function renderProducts(products) {
       `;
     })
     .join("");
+
+  grid.querySelectorAll(".product-card").forEach((card) => {
+    const openModal = () => {
+      const p = products.find((x) => String(x.id) === card.dataset.id);
+      if (p) openProductModal(p);
+    };
+    card.addEventListener("click", openModal);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal();
+      }
+    });
+  });
 }
 
 async function load() {

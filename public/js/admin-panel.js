@@ -51,6 +51,7 @@ async function loadBusinesses() {
         <td><span class="badge ${b.active ? "active" : "inactive"}">${b.active ? "Activo" : "Inactivo"}</span></td>
         <td>
           <div class="row-actions">
+            <a class="btn btn-secondary btn-sm" href="/tienda.html?negocio=${encodeURIComponent(b.slug)}" target="_blank" rel="noopener">Ver tienda</a>
             <button class="btn btn-secondary btn-sm" data-toggle="${b.id}" data-active="${b.active}">
               ${b.active ? "Desactivar" : "Activar"}
             </button>

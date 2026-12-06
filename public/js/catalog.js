@@ -32,7 +32,7 @@ function renderProducts(products) {
         : `<div class="product-image empty">Sin imagen</div>`;
 
       return `
-        <div class="product-card">
+        <div class="product-card" data-id="${p.id}" role="button" tabindex="0">
           <div class="product-image">${image}</div>
           <div class="product-body">
             <a href="/tienda.html?negocio=${encodeURIComponent(p.business_slug)}" class="product-business">${escapeHtml(p.business_name)}</a>
@@ -44,6 +44,23 @@ function renderProducts(products) {
       `;
     })
     .join("");
+
+  grid.querySelectorAll(".product-card").forEach((card) => {
+    const openModal = () => {
+      const p = products.find((x) => String(x.id) === card.dataset.id);
+      if (p) openProductModal(p, { businessName: p.business_name, businessSlug: p.business_slug });
+    };
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      openModal();
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal();
+      }
+    });
+  });
 }
 
 async function loadFilters() {

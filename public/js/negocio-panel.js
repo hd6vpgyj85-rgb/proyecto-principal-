@@ -106,6 +106,7 @@ async function loadStore() {
   const { business } = await res.json();
 
   document.getElementById("business-name").textContent = business.name;
+  document.getElementById("view-store-link").href = `/tienda.html?negocio=${encodeURIComponent(business.slug)}`;
   document.getElementById("s-name").value = business.name || "";
   document.getElementById("s-category").value = business.category || "";
   document.getElementById("s-description").value = business.description || "";
