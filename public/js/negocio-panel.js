@@ -25,6 +25,71 @@ async function handleAuthFailure(res) {
   return false;
 }
 
+async function uploadImage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/api/business/upload", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+  if (await handleAuthFailure(res)) throw new Error("Sesión expirada");
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "No se pudo subir la imagen");
+  return data.url;
+}
+
+function setupImageUpload({ fileInputId, hiddenInputId, previewId, statusId }) {
+  const fileInput = document.getElementById(fileInputId);
+  const hiddenInput = document.getElementById(hiddenInputId);
+  const preview = document.getElementById(previewId);
+  const status = document.getElementById(statusId);
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    status.textContent = "Subiendo...";
+    try {
+      const url = await uploadImage(file);
+      hiddenInput.value = url;
+      preview.src = url;
+      preview.style.display = "block";
+      status.textContent = "Imagen subida.";
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      fileInput.value = "";
+    }
+  });
+}
+
+setupImageUpload({
+  fileInputId: "s-logo-file",
+  hiddenInputId: "s-logo",
+  previewId: "s-logo-preview",
+  statusId: "s-logo-status",
+});
+
+setupImageUpload({
+  fileInputId: "p-image-file",
+  hiddenInputId: "p-image",
+  previewId: "p-image-preview",
+  statusId: "p-image-status",
+});
+
+function showPreviewIfAny(previewId, url) {
+  const preview = document.getElementById(previewId);
+  if (url) {
+    preview.src = url;
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+    preview.src = "";
+  }
+}
+
 document.getElementById("logout-btn").addEventListener("click", () => {
   localStorage.removeItem("negocio_token");
   window.location.href = "/negocio/login.html";
@@ -47,6 +112,7 @@ async function loadStore() {
   document.getElementById("s-logo").value = business.logo_url || "";
   document.getElementById("s-phone").value = business.phone || "";
   document.getElementById("s-address").value = business.address || "";
+  showPreviewIfAny("s-logo-preview", business.logo_url);
 }
 
 storeForm.addEventListener("submit", async (e) => {
@@ -94,6 +160,8 @@ function resetProductForm() {
   productForm.reset();
   document.getElementById("p-id").value = "";
   document.getElementById("p-active").checked = true;
+  document.getElementById("p-image-status").textContent = "";
+  showPreviewIfAny("p-image-preview", "");
   productFormTitle.textContent = "Agregar producto";
   productSubmitBtn.textContent = "Agregar producto";
   productCancelBtn.style.display = "none";
@@ -108,6 +176,8 @@ function fillProductForm(p) {
   document.getElementById("p-stock").value = p.stock;
   document.getElementById("p-image").value = p.image_url || "";
   document.getElementById("p-active").checked = !!p.active;
+  document.getElementById("p-image-status").textContent = "";
+  showPreviewIfAny("p-image-preview", p.image_url);
   productFormTitle.textContent = "Editar producto";
   productSubmitBtn.textContent = "Guardar cambios";
   productCancelBtn.style.display = "inline-flex";

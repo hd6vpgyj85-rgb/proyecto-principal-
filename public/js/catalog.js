@@ -35,7 +35,7 @@ function renderProducts(products) {
         <div class="product-card">
           <div class="product-image">${image}</div>
           <div class="product-body">
-            <span class="product-business">${escapeHtml(p.business_name)}</span>
+            <a href="/tienda.html?negocio=${encodeURIComponent(p.business_slug)}" class="product-business">${escapeHtml(p.business_name)}</a>
             <span class="product-name">${escapeHtml(p.name)}</span>
             <p class="product-desc">${escapeHtml(p.description || "")}</p>
             <span class="product-price">${formatPrice(p.price)}</span>

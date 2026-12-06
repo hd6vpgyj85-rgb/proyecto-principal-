@@ -36,3 +36,9 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
+
+-- Bucket público para logos e imágenes de producto. "public" hace que las URLs
+-- se puedan ver directo en el navegador sin autenticación.
+insert into storage.buckets (id, name, public)
+values ('mercado-local', 'mercado-local', true)
+on conflict (id) do nothing;

@@ -23,7 +23,7 @@ Cómo funciona el flujo:
 2. Le pasas esas credenciales al negocio. Ellos entran en `/negocio/login.html`, editan los datos de su tienda y suben sus productos desde `/negocio/panel.html`.
 3. Cualquier visitante ve el catálogo completo en `/` con buscador y filtros (categoría, negocio, precio).
 
-Las imágenes de producto/logo se cargan por URL (sube la imagen a cualquier hosting de imágenes gratuito — imgur, Cloudinary, etc. — y pega el link). No hay subida de archivos en este MVP.
+Las imágenes de logo y de producto se suben directo desde el panel de negocio (JPG, PNG, WEBP o GIF, máx. 5MB) y se guardan en Supabase Storage. Cada negocio también tiene su propia página pública (`/tienda.html?negocio=slug`), enlazada desde el nombre del negocio en cada producto del catálogo.
 
 El backend nunca usa el SDK de Supabase: habla directo con su API REST (PostgREST) vía `fetch`, usando la **service role key** (secreta, solo vive en el servidor). El frontend nunca ve esa clave — siempre pasa por tus propias rutas `/api/...`, que son las que validan el JWT de sesión.
 
@@ -81,6 +81,4 @@ npm run dev
 ```
 
 ## Próximos pasos sugeridos
-- Subida real de imágenes (Supabase Storage, también gratis hasta 1 GB).
-- Página pública de cada negocio (`/tienda/[slug]`).
 - Paginación visible en el catálogo (ya soportada en la API vía `?page=`).

@@ -42,8 +42,11 @@
           <textarea id="s-description"></textarea>
         </div>
         <div class="field">
-          <label for="s-logo">URL del logo</label>
-          <input type="url" id="s-logo" placeholder="https://..." />
+          <label for="s-logo-file">Logo de la tienda</label>
+          <img id="s-logo-preview" class="image-preview" style="display:none" />
+          <input type="file" id="s-logo-file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <span class="upload-status" id="s-logo-status"></span>
+          <input type="hidden" id="s-logo" />
         </div>
         <div class="field">
           <label for="s-phone">Teléfono</label>
@@ -83,8 +86,11 @@
           <input type="number" id="p-stock" min="0" step="1" value="0" />
         </div>
         <div class="field">
-          <label for="p-image">URL de imagen</label>
-          <input type="url" id="p-image" placeholder="https://..." />
+          <label for="p-image-file">Imagen del producto</label>
+          <img id="p-image-preview" class="image-preview" style="display:none" />
+          <input type="file" id="p-image-file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <span class="upload-status" id="p-image-status"></span>
+          <input type="hidden" id="p-image" />
         </div>
         <div class="field">
           <label class="checkbox-label"><input type="checkbox" id="p-active" checked /> Visible en el catálogo</label>

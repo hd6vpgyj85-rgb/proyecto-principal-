@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tienda — Mercado Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="logo">Mercado<span>Local</span></a>
+    <a href="/negocio/login.html" class="header-link">Soy un negocio</a>
+  </div>
+</header>
+
+<section class="store-hero">
+  <div class="container">
+    <a href="/" class="back-link">← Volver al catálogo</a>
+    <div id="store-info" class="loading">Cargando...</div>
+  </div>
+</section>
+
+<section class="catalog-section">
+  <div class="container">
+    <p class="results-count" id="results-count"></p>
+    <div id="product-grid" class="product-grid"></div>
+  </div>
+</section>
+
+<script src="/js/tienda.js"></script>
+</body>
+</html>
