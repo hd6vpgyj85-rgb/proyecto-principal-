@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mi negocio — Mercado Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="panel-header">
+  <div class="container">
+    <div class="panel-title">
+      Panel de negocio
+      <span id="business-name">Cargando...</span>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn-secondary btn-sm" id="view-store-link" href="/" target="_blank" rel="noopener">Ver mi tienda</a>
+      <button class="btn btn-secondary btn-sm" id="logout-btn">Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main class="panel-body">
+  <div class="container panel-grid with-form">
+
+    <div class="card">
+      <h2>Datos de mi tienda</h2>
+      <div class="form-error" id="store-error"></div>
+      <div class="form-success" id="store-success"></div>
+      <form id="store-form">
+        <div class="field">
+          <label for="s-name">Nombre</label>
+          <input type="text" id="s-name" required />
+        </div>
+        <div class="field">
+          <label for="s-category">Categoría</label>
+          <input type="text" id="s-category" placeholder="Ej. Restaurante, Estética, Ropa" required />
+        </div>
+        <div class="field">
+          <label for="s-description">Descripción</label>
+          <textarea id="s-description"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-logo-file">Logo de la tienda</label>
+          <img id="s-logo-preview" class="image-preview" style="display:none" />
+          <input type="file" id="s-logo-file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <span class="upload-status" id="s-logo-status"></span>
+          <input type="hidden" id="s-logo" />
+        </div>
+        <div class="field">
+          <label for="s-phone">Teléfono</label>
+          <input type="text" id="s-phone" />
+        </div>
+        <div class="field">
+          <label for="s-address">Dirección</label>
+          <input type="text" id="s-address" />
+        </div>
+        <div class="field">
+          <label for="s-whatsapp">WhatsApp para pedidos</label>
+          <input type="text" id="s-whatsapp" placeholder="Ej. 521234567890 (con código de país)" />
+        </div>
+        <div class="field">
+          <label for="s-schedule">Horario de atención</label>
+          <textarea id="s-schedule" placeholder="Lun-Vie 9am-7pm&#10;Sáb 10am-2pm"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-delivery">Zonas de entrega</label>
+          <textarea id="s-delivery" placeholder="Ej. Solo centro de la ciudad, envío gratis desde $300"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-complaints">Quejas y sugerencias</label>
+          <textarea id="s-complaints" placeholder="Ej. Escríbenos al 555-0000 o a contacto@negocio.com"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-links">Enlaces (uno por línea)</label>
+          <textarea id="s-links" placeholder="https://instagram.com/tunegocio&#10;https://facebook.com/tunegocio"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 id="product-form-title">Agregar producto</h2>
+      <div class="form-error" id="product-error"></div>
+      <form id="product-form">
+        <input type="hidden" id="p-id" />
+        <div class="field">
+          <label for="p-name">Nombre del producto</label>
+          <input type="text" id="p-name" required />
+        </div>
+        <div class="field">
+          <label for="p-description">Descripción</label>
+          <textarea id="p-description"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-price">Precio</label>
+          <input type="number" id="p-price" min="0" step="0.01" required />
+        </div>
+        <div class="field">
+          <label for="p-category">Categoría</label>
+          <input type="text" id="p-category" placeholder="Ej. Postres, Cortes, Camisas" />
+        </div>
+        <div class="field">
+          <label for="p-stock">Existencias</label>
+          <input type="number" id="p-stock" min="0" step="1" value="0" />
+        </div>
+        <div class="field">
+          <label for="p-image-file">Imagen del producto</label>
+          <img id="p-image-preview" class="image-preview" style="display:none" />
+          <input type="file" id="p-image-file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <span class="upload-status" id="p-image-status"></span>
+          <input type="hidden" id="p-image" />
+        </div>
+        <div class="field">
+          <label class="checkbox-label"><input type="checkbox" id="p-active" checked /> Visible en el catálogo</label>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary" id="product-submit-btn">Agregar producto</button>
+          <button type="button" class="btn btn-secondary" id="product-cancel-btn" style="display:none">Cancelar</button>
+        </div>
+      </form>
+
+      <div style="margin-top: 28px">
+        <h2>Mis productos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="product-rows">
+              <tr><td colspan="6" class="loading">Cargando productos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="container" style="margin-top: 24px">
+    <div class="card">
+      <h2>Reseñas de mi tienda</h2>
+      <div id="reviews-summary" class="reviews-summary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Calificación</th>
+              <th>Comentario</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="review-rows">
+            <tr><td colspan="5" class="loading">Cargando reseñas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/negocio-panel.js"></script>
+</body>
+</html>
