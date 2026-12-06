@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev public --d1=DB",
+    "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public"
   },
   "devDependencies": {

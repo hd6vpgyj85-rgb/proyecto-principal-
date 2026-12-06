@@ -1,33 +1,28 @@
 import { json, error } from "../../_lib/response.js";
+import { pgSelect, pgInsert } from "../../_lib/db.js";
 
 export async function onRequestGet({ env, data }) {
-  const { results } = await env.DB.prepare(
-    "SELECT * FROM products WHERE business_id = ? ORDER BY created_at DESC"
-  )
-    .bind(data.businessId)
-    .all();
-
-  return json({ products: results });
+  const rows = await pgSelect(env, "products", [
+    ["select", "*"],
+    ["business_id", `eq.${data.businessId}`],
+    ["order", "created_at.desc"],
+  ]);
+  return json({ products: rows });
 }
 
 export async function onRequestPost({ request, env, data }) {
   const body = await request.json().catch(() => null);
   if (!body?.name || body.price == null) return error("Faltan campos obligatorios", 400);
 
-  const result = await env.DB.prepare(
-    `INSERT INTO products (business_id, name, description, price, image_url, category, stock)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  )
-    .bind(
-      data.businessId,
-      body.name,
-      body.description || "",
-      Number(body.price),
-      body.image_url || "",
-      body.category || "",
-      Number(body.stock) || 0
-    )
-    .run();
+  const product = await pgInsert(env, "products", {
+    business_id: data.businessId,
+    name: body.name,
+    description: body.description || "",
+    price: Number(body.price),
+    image_url: body.image_url || "",
+    category: body.category || "",
+    stock: Number(body.stock) || 0,
+  });
 
-  return json({ id: result.meta.last_row_id }, 201);
+  return json({ id: product.id }, 201);
 }

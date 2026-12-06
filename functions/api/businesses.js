@@ -1,8 +1,11 @@
 import { json } from "../_lib/response.js";
+import { pgSelect } from "../_lib/db.js";
 
 export async function onRequestGet({ env }) {
-  const { results } = await env.DB.prepare(
-    `SELECT slug, name, category, logo_url FROM businesses WHERE active = 1 ORDER BY name`
-  ).all();
-  return json({ businesses: results });
+  const rows = await pgSelect(env, "businesses", [
+    ["select", "slug,name,category,logo_url"],
+    ["active", "eq.true"],
+    ["order", "name.asc"],
+  ]);
+  return json({ businesses: rows });
 }

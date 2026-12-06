@@ -1,34 +1,26 @@
 import { json, error } from "../../_lib/response.js";
+import { pgSelect, pgUpdate } from "../../_lib/db.js";
 
 export async function onRequestGet({ env, data }) {
-  const business = await env.DB.prepare(
-    `SELECT id, slug, name, category, description, logo_url, phone, address, email
-     FROM businesses WHERE id = ?`
-  )
-    .bind(data.businessId)
-    .first();
-
-  return json({ business });
+  const rows = await pgSelect(env, "businesses", [
+    ["select", "id,slug,name,category,description,logo_url,phone,address,email"],
+    ["id", `eq.${data.businessId}`],
+  ]);
+  return json({ business: rows[0] || null });
 }
 
 export async function onRequestPatch({ request, env, data }) {
   const body = await request.json().catch(() => null);
   if (!body?.name || !body?.category) return error("Faltan campos obligatorios", 400);
 
-  await env.DB.prepare(
-    `UPDATE businesses SET name = ?, category = ?, description = ?, logo_url = ?, phone = ?, address = ?
-     WHERE id = ?`
-  )
-    .bind(
-      body.name,
-      body.category,
-      body.description || "",
-      body.logo_url || "",
-      body.phone || "",
-      body.address || "",
-      data.businessId
-    )
-    .run();
+  await pgUpdate(env, "businesses", [["id", `eq.${data.businessId}`]], {
+    name: body.name,
+    category: body.category,
+    description: body.description || "",
+    logo_url: body.logo_url || "",
+    phone: body.phone || "",
+    address: body.address || "",
+  });
 
   return json({ ok: true });
 }

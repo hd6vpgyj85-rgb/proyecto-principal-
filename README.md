@@ -4,17 +4,17 @@ Catálogo multi-tienda: negocios de la localidad publican sus productos, los vis
 
 - **Frontend:** HTML + CSS + JS vanilla (carpeta `public/`)
 - **Backend:** Cloudflare Pages Functions (carpeta `functions/`)
-- **Base de datos:** Cloudflare D1 (SQLite gratis)
+- **Base de datos:** Supabase (Postgres gratis)
 - **Hosting:** Cloudflare Pages
 
-Todo corre dentro del plan gratuito de Cloudflare.
+Todo corre dentro de los planes gratuitos de Cloudflare y Supabase.
 
 ## Estructura
 
 ```
 public/              → sitio (catálogo, login y panel de negocio, login y panel admin)
-functions/api/       → API (Pages Functions)
-schema.sql           → tablas de la base de datos
+functions/api/       → API (Pages Functions), habla con Supabase vía su API REST (PostgREST)
+schema.sql           → tablas de la base de datos (Postgres)
 wrangler.toml        → configuración de Cloudflare
 ```
 
@@ -25,61 +25,62 @@ Cómo funciona el flujo:
 
 Las imágenes de producto/logo se cargan por URL (sube la imagen a cualquier hosting de imágenes gratuito — imgur, Cloudinary, etc. — y pega el link). No hay subida de archivos en este MVP.
 
-## Deploy en Cloudflare (gratis)
+El backend nunca usa el SDK de Supabase: habla directo con su API REST (PostgREST) vía `fetch`, usando la **service role key** (secreta, solo vive en el servidor). El frontend nunca ve esa clave — siempre pasa por tus propias rutas `/api/...`, que son las que validan el JWT de sesión.
 
-### 1. Prerequisitos
-- Cuenta en [Cloudflare](https://dash.cloudflare.com/sign-up) (gratis).
-- Node.js instalado localmente.
+## Deploy (gratis)
 
-### 2. Instalar Wrangler y autenticarte
+### 1. Crear el proyecto en Supabase
+1. Crea una cuenta en [supabase.com](https://supabase.com) (gratis) y un proyecto nuevo.
+2. Ve a **SQL Editor** y pega el contenido de `schema.sql`, luego ejecútalo. Esto crea las tablas `businesses` y `products`.
+3. Ve a **Project Settings → API** y copia:
+   - **Project URL** (algo como `https://xxxxx.supabase.co`)
+   - **service_role key** (en "Project API keys" — es la clave secreta, no la `anon`/`public`)
+
+No necesitas tocar Row Level Security (RLS): el backend siempre usa la `service_role key`, que la ignora. Nadie más tiene esa clave, así que la base queda protegida igual.
+
+### 2. Instalar Wrangler y autenticarte con Cloudflare
 ```bash
 npm install
 npx wrangler login
 ```
 
-### 3. Crear la base de datos D1
+### 3. Configurar los secretos en Cloudflare Pages
 ```bash
-npx wrangler d1 create mercado-local-db
-```
-Copia el `database_id` que te devuelve y pégalo en `wrangler.toml`, en el campo `database_id`.
-
-### 4. Crear las tablas
-```bash
-npx wrangler d1 execute mercado-local-db --remote --file=./schema.sql
-```
-
-### 5. Configurar los secretos (login de admin y JWT)
-```bash
+npx wrangler pages secret put SUPABASE_URL
+npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler pages secret put ADMIN_EMAIL
 npx wrangler pages secret put ADMIN_PASSWORD
 npx wrangler pages secret put JWT_SECRET
 ```
+- `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`: los que copiaste en el paso 1.
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: con lo que vas a iniciar sesión en `/admin/login.html`.
 - `JWT_SECRET`: cualquier cadena larga y aleatoria (ej. genera una con `openssl rand -hex 32`).
 
-Si el comando pide elegir el proyecto de Pages y aún no existe, créalo primero con el paso 6 y luego repite este paso.
+Si el comando pide elegir el proyecto de Pages y aún no existe, créalo primero con el paso 4 y luego repite este paso.
 
-### 6. Deploy
+### 4. Deploy
 ```bash
 npx wrangler pages deploy public
 ```
 La primera vez te preguntará el nombre del proyecto — usa `mercado-local` (debe coincidir con `name` en `wrangler.toml`).
 
-### 7. Conectar la base de datos al proyecto de Pages
-En el dashboard de Cloudflare → tu proyecto de Pages → **Settings → Functions → D1 database bindings** → agrega el binding `DB` apuntando a `mercado-local-db` (tanto en Production como en Preview). Vuelve a desplegar después de guardarlo:
-```bash
-npx wrangler pages deploy public
-```
-
 Listo. Tu sitio queda en `https://mercado-local.pages.dev` (o el dominio propio que conectes desde el dashboard).
 
 ## Desarrollo local
+Crea un archivo `.dev.vars` en la raíz (no se sube a git) con:
+```
+SUPABASE_URL=https://xxxxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key
+ADMIN_EMAIL=admin@test.com
+ADMIN_PASSWORD=admin123
+JWT_SECRET=cualquier-cadena-larga
+```
+Y corre:
 ```bash
 npm run dev
 ```
-Esto levanta el sitio en local con la API y D1 funcionando (base de datos local de prueba).
 
 ## Próximos pasos sugeridos
-- Subida real de imágenes (Cloudflare R2, también gratis hasta 10 GB).
+- Subida real de imágenes (Supabase Storage, también gratis hasta 1 GB).
 - Página pública de cada negocio (`/tienda/[slug]`).
 - Paginación visible en el catálogo (ya soportada en la API vía `?page=`).

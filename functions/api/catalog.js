@@ -1,4 +1,5 @@
 import { json } from "../_lib/response.js";
+import { pgSelect } from "../_lib/db.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -11,39 +12,35 @@ export async function onRequestGet({ request, env }) {
   const pageSize = 24;
   const offset = (page - 1) * pageSize;
 
-  let sql = `
-    SELECT p.id, p.name, p.description, p.price, p.image_url, p.category,
-           b.name AS business_name, b.slug AS business_slug, b.logo_url AS business_logo
-    FROM products p
-    JOIN businesses b ON b.id = p.business_id
-    WHERE p.active = 1 AND b.active = 1
-  `;
-  const params = [];
+  const entries = [
+    ["select", "id,name,description,price,image_url,category,businesses!inner(name,slug,logo_url,active)"],
+    ["active", "eq.true"],
+    ["businesses.active", "eq.true"],
+    ["order", "created_at.desc"],
+    ["limit", String(pageSize)],
+    ["offset", String(offset)],
+  ];
 
-  if (q) {
-    sql += " AND (p.name LIKE ? OR p.description LIKE ?)";
-    params.push(`%${q}%`, `%${q}%`);
-  }
-  if (category) {
-    sql += " AND p.category = ?";
-    params.push(category);
-  }
-  if (businessSlug) {
-    sql += " AND b.slug = ?";
-    params.push(businessSlug);
-  }
-  if (minPrice) {
-    sql += " AND p.price >= ?";
-    params.push(Number(minPrice));
-  }
-  if (maxPrice) {
-    sql += " AND p.price <= ?";
-    params.push(Number(maxPrice));
-  }
+  const safeQ = q.replace(/[,()*]/g, " ").trim();
+  if (safeQ) entries.push(["or", `(name.ilike.*${safeQ}*,description.ilike.*${safeQ}*)`]);
+  if (category) entries.push(["category", `eq.${category}`]);
+  if (businessSlug) entries.push(["businesses.slug", `eq.${businessSlug}`]);
+  if (minPrice) entries.push(["price", `gte.${Number(minPrice)}`]);
+  if (maxPrice) entries.push(["price", `lte.${Number(maxPrice)}`]);
 
-  sql += " ORDER BY p.created_at DESC LIMIT ? OFFSET ?";
-  params.push(pageSize, offset);
+  const rows = await pgSelect(env, "products", entries);
 
-  const { results } = await env.DB.prepare(sql).bind(...params).all();
-  return json({ products: results, page });
+  const products = rows.map((p) => ({
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    price: p.price,
+    image_url: p.image_url,
+    category: p.category,
+    business_name: p.businesses?.name,
+    business_slug: p.businesses?.slug,
+    business_logo: p.businesses?.logo_url,
+  }));
+
+  return json({ products, page });
 }

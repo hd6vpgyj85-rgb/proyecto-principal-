@@ -1,31 +1,31 @@
-CREATE TABLE IF NOT EXISTS businesses (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  slug TEXT UNIQUE NOT NULL,
-  name TEXT NOT NULL,
-  category TEXT NOT NULL,
-  description TEXT DEFAULT '',
-  logo_url TEXT DEFAULT '',
-  phone TEXT DEFAULT '',
-  address TEXT DEFAULT '',
-  email TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+create table if not exists businesses (
+  id bigint generated always as identity primary key,
+  slug text unique not null,
+  name text not null,
+  category text not null,
+  description text not null default '',
+  logo_url text not null default '',
+  phone text not null default '',
+  address text not null default '',
+  email text unique not null,
+  password_hash text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 
-CREATE TABLE IF NOT EXISTS products (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  description TEXT DEFAULT '',
-  price REAL NOT NULL,
-  image_url TEXT DEFAULT '',
-  category TEXT DEFAULT '',
-  stock INTEGER NOT NULL DEFAULT 0,
-  active INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+create table if not exists products (
+  id bigint generated always as identity primary key,
+  business_id bigint not null references businesses(id) on delete cascade,
+  name text not null,
+  description text not null default '',
+  price numeric not null,
+  image_url text not null default '',
+  category text not null default '',
+  stock integer not null default 0,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_products_business ON products(business_id);
-CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
-CREATE INDEX IF NOT EXISTS idx_products_active ON products(active);
+create index if not exists idx_products_business on products(business_id);
+create index if not exists idx_products_category on products(category);
+create index if not exists idx_products_active on products(active);

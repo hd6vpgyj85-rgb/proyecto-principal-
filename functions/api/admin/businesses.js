@@ -1,5 +1,6 @@
 import { json, error } from "../../_lib/response.js";
 import { hashPassword } from "../../_lib/auth.js";
+import { pgSelect, pgInsert } from "../../_lib/db.js";
 
 function slugify(text) {
   return text
@@ -13,11 +14,11 @@ function slugify(text) {
 }
 
 export async function onRequestGet({ env }) {
-  const { results } = await env.DB.prepare(
-    `SELECT id, slug, name, category, email, phone, active, created_at
-     FROM businesses ORDER BY created_at DESC`
-  ).all();
-  return json({ businesses: results });
+  const rows = await pgSelect(env, "businesses", [
+    ["select", "id,slug,name,category,email,phone,active,created_at"],
+    ["order", "created_at.desc"],
+  ]);
+  return json({ businesses: rows });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -29,9 +30,12 @@ export async function onRequestPost({ request, env }) {
   const baseSlug = slugify(body.name) || "tienda";
   let slug = baseSlug;
   let suffix = 1;
-  while (
-    await env.DB.prepare("SELECT id FROM businesses WHERE slug = ?").bind(slug).first()
-  ) {
+  while (true) {
+    const existing = await pgSelect(env, "businesses", [
+      ["select", "id"],
+      ["slug", `eq.${slug}`],
+    ]);
+    if (!existing.length) break;
     suffix += 1;
     slug = `${baseSlug}-${suffix}`;
   }
@@ -39,25 +43,20 @@ export async function onRequestPost({ request, env }) {
   const passwordHash = await hashPassword(body.password);
 
   try {
-    await env.DB.prepare(
-      `INSERT INTO businesses (slug, name, category, description, logo_url, phone, address, email, password_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-      .bind(
-        slug,
-        body.name,
-        body.category,
-        body.description || "",
-        body.logo_url || "",
-        body.phone || "",
-        body.address || "",
-        body.email,
-        passwordHash
-      )
-      .run();
+    const business = await pgInsert(env, "businesses", {
+      slug,
+      name: body.name,
+      category: body.category,
+      description: body.description || "",
+      logo_url: body.logo_url || "",
+      phone: body.phone || "",
+      address: body.address || "",
+      email: body.email,
+      password_hash: passwordHash,
+    });
+    return json({ slug: business.slug }, 201);
   } catch (e) {
-    return error("Ese correo ya está registrado", 409);
+    if (e.status === 409) return error("Ese correo ya está registrado", 409);
+    throw e;
   }
-
-  return json({ slug }, 201);
 }

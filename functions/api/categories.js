@@ -1,10 +1,12 @@
 import { json } from "../_lib/response.js";
+import { pgSelect } from "../_lib/db.js";
 
 export async function onRequestGet({ env }) {
-  const { results } = await env.DB.prepare(
-    `SELECT DISTINCT category FROM products
-     WHERE active = 1 AND category IS NOT NULL AND category != ''
-     ORDER BY category`
-  ).all();
-  return json({ categories: results.map((r) => r.category) });
+  const rows = await pgSelect(env, "products", [
+    ["select", "category"],
+    ["active", "eq.true"],
+  ]);
+
+  const categories = [...new Set(rows.map((r) => (r.category || "").trim()).filter(Boolean))].sort();
+  return json({ categories });
 }
