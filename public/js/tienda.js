@@ -6,6 +6,15 @@ const reviewsContainer = document.getElementById("reviews-container");
 const slug = new URLSearchParams(window.location.search).get("negocio");
 let currentBusiness = null;
 
+const ICON_CLOCK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+const ICON_TRUCK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>';
+const ICON_MESSAGE =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
+const ICON_LINK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>';
+
 function formatPrice(price) {
   return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(price);
 }
@@ -62,19 +71,19 @@ function renderStore(business) {
 
   const extras = [];
   if (business.schedule) {
-    extras.push(`<div class="store-info-block"><h3>🕒 Horario de atención</h3><p>${escapeHtml(business.schedule)}</p></div>`);
+    extras.push(`<div class="store-info-block"><h3>${ICON_CLOCK}Horario de atención</h3><p>${escapeHtml(business.schedule)}</p></div>`);
   }
   if (business.delivery_info) {
-    extras.push(`<div class="store-info-block"><h3>🚚 Zonas de entrega</h3><p>${escapeHtml(business.delivery_info)}</p></div>`);
+    extras.push(`<div class="store-info-block"><h3>${ICON_TRUCK}Zonas de entrega</h3><p>${escapeHtml(business.delivery_info)}</p></div>`);
   }
   if (business.complaints_info) {
-    extras.push(`<div class="store-info-block"><h3>📢 Quejas y sugerencias</h3><p>${escapeHtml(business.complaints_info)}</p></div>`);
+    extras.push(`<div class="store-info-block"><h3>${ICON_MESSAGE}Quejas y sugerencias</h3><p>${escapeHtml(business.complaints_info)}</p></div>`);
   }
   const links = parseLinks(business.links);
   if (links.length) {
     extras.push(`
       <div class="store-info-block">
-        <h3>🔗 Enlaces</h3>
+        <h3>${ICON_LINK}Enlaces</h3>
         <div class="store-links">
           ${links.map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join("")}
         </div>

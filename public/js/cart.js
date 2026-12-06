@@ -1,5 +1,7 @@
 (function () {
   const CART_KEY = "ml_cart";
+  const ICON_CLOSE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
   function getCart() {
     try {
@@ -124,7 +126,7 @@
                 <span>${i.qty}</span>
                 <button type="button" data-qty-up="${i.productId}" aria-label="Agregar uno">+</button>
               </div>
-              <button type="button" class="cart-item-remove" data-remove="${i.productId}" aria-label="Quitar producto">✕</button>
+              <button type="button" class="cart-item-remove" data-remove="${i.productId}" aria-label="Quitar producto">${ICON_CLOSE}</button>
             </div>
           `
           )
@@ -183,15 +185,11 @@
 
   function injectMarkup() {
     const html = `
-      <button type="button" id="cart-fab" aria-label="Ver carrito">
-        🛒
-        <span id="cart-badge" class="cart-badge"></span>
-      </button>
       <div class="cart-overlay" id="cart-overlay" hidden>
         <div class="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras">
           <div class="cart-drawer-header">
             <h2>Tu carrito</h2>
-            <button type="button" id="cart-close" class="cart-close" aria-label="Cerrar">✕</button>
+            <button type="button" id="cart-close" class="cart-close" aria-label="Cerrar">${ICON_CLOSE}</button>
           </div>
           <div class="cart-drawer-body" id="cart-drawer-body"></div>
         </div>
@@ -199,7 +197,8 @@
     `;
     document.body.insertAdjacentHTML("beforeend", html);
 
-    document.getElementById("cart-fab").addEventListener("click", openDrawer);
+    const toggle = document.getElementById("cart-toggle");
+    if (toggle) toggle.addEventListener("click", openDrawer);
     document.getElementById("cart-close").addEventListener("click", closeDrawer);
     document.getElementById("cart-overlay").addEventListener("click", (e) => {
       if (e.target.id === "cart-overlay") closeDrawer();

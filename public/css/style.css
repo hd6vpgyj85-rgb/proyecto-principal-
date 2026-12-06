@@ -85,6 +85,32 @@ img {
   color: var(--accent);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cart-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.cart-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Hero / búsqueda */
 .search-section {
   padding: 48px 0 24px;
@@ -244,9 +270,19 @@ img {
 }
 
 .store-info-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.85rem;
   font-weight: 700;
   margin-bottom: 6px;
+}
+
+.store-info-block h3 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .store-info-block p {
@@ -569,30 +605,6 @@ img {
 }
 
 /* Carrito */
-#cart-fab {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 56px;
-  height: 56px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px rgba(14, 124, 90, 0.35);
-  z-index: 90;
-  transition: transform 0.15s;
-}
-
-#cart-fab:hover {
-  transform: translateY(-2px);
-}
-
 .cart-badge {
   position: absolute;
   top: -4px;
@@ -649,7 +661,6 @@ img {
 .cart-close {
   background: none;
   border: none;
-  font-size: 1.1rem;
   cursor: pointer;
   color: var(--muted);
   width: 32px;
@@ -663,6 +674,12 @@ img {
 .cart-close:hover {
   background: var(--bg);
   color: var(--text);
+}
+
+.cart-close svg,
+.cart-item-remove svg {
+  width: 14px;
+  height: 14px;
 }
 
 .cart-drawer-body {
@@ -752,7 +769,9 @@ img {
   border: none;
   color: var(--muted);
   cursor: pointer;
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cart-item-remove:hover {
@@ -1111,12 +1130,6 @@ th {
   }
   .modal-body {
     padding: 18px;
-  }
-  #cart-fab {
-    bottom: 16px;
-    right: 16px;
-    width: 50px;
-    height: 50px;
   }
   .cart-drawer-body {
     padding: 16px;
