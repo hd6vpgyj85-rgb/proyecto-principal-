@@ -59,6 +59,26 @@
           <label for="s-address">Dirección</label>
           <input type="text" id="s-address" />
         </div>
+        <div class="field">
+          <label for="s-whatsapp">WhatsApp para pedidos</label>
+          <input type="text" id="s-whatsapp" placeholder="Ej. 521234567890 (con código de país)" />
+        </div>
+        <div class="field">
+          <label for="s-schedule">Horario de atención</label>
+          <textarea id="s-schedule" placeholder="Lun-Vie 9am-7pm&#10;Sáb 10am-2pm"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-delivery">Zonas de entrega</label>
+          <textarea id="s-delivery" placeholder="Ej. Solo centro de la ciudad, envío gratis desde $300"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-complaints">Quejas y sugerencias</label>
+          <textarea id="s-complaints" placeholder="Ej. Escríbenos al 555-0000 o a contacto@negocio.com"></textarea>
+        </div>
+        <div class="field">
+          <label for="s-links">Enlaces (uno por línea)</label>
+          <textarea id="s-links" placeholder="https://instagram.com/tunegocio&#10;https://facebook.com/tunegocio"></textarea>
+        </div>
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
       </form>
     </div>
@@ -126,6 +146,29 @@
       </div>
     </div>
 
+  </div>
+
+  <div class="container" style="margin-top: 24px">
+    <div class="card">
+      <h2>Reseñas de mi tienda</h2>
+      <div id="reviews-summary" class="reviews-summary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Calificación</th>
+              <th>Comentario</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="review-rows">
+            <tr><td colspan="5" class="loading">Cargando reseñas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </main>
 

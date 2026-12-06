@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   const offset = (page - 1) * pageSize;
 
   const entries = [
-    ["select", "id,name,description,price,image_url,category,businesses!inner(name,slug,logo_url,active)"],
+    ["select", "id,name,description,price,image_url,category,businesses!inner(id,name,slug,logo_url,whatsapp,active)"],
     ["active", "eq.true"],
     ["businesses.active", "eq.true"],
     ["order", "created_at.desc"],
@@ -37,9 +37,11 @@ export async function onRequestGet({ request, env }) {
     price: p.price,
     image_url: p.image_url,
     category: p.category,
+    business_id: p.businesses?.id,
     business_name: p.businesses?.name,
     business_slug: p.businesses?.slug,
     business_logo: p.businesses?.logo_url,
+    business_whatsapp: p.businesses?.whatsapp,
   }));
 
   return json({ products, page });

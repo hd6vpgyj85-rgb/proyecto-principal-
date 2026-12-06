@@ -113,6 +113,11 @@ async function loadStore() {
   document.getElementById("s-logo").value = business.logo_url || "";
   document.getElementById("s-phone").value = business.phone || "";
   document.getElementById("s-address").value = business.address || "";
+  document.getElementById("s-whatsapp").value = business.whatsapp || "";
+  document.getElementById("s-schedule").value = business.schedule || "";
+  document.getElementById("s-delivery").value = business.delivery_info || "";
+  document.getElementById("s-complaints").value = business.complaints_info || "";
+  document.getElementById("s-links").value = business.links || "";
   showPreviewIfAny("s-logo-preview", business.logo_url);
 }
 
@@ -128,6 +133,11 @@ storeForm.addEventListener("submit", async (e) => {
     logo_url: document.getElementById("s-logo").value.trim(),
     phone: document.getElementById("s-phone").value.trim(),
     address: document.getElementById("s-address").value.trim(),
+    whatsapp: document.getElementById("s-whatsapp").value.trim(),
+    schedule: document.getElementById("s-schedule").value.trim(),
+    delivery_info: document.getElementById("s-delivery").value.trim(),
+    complaints_info: document.getElementById("s-complaints").value.trim(),
+    links: document.getElementById("s-links").value.trim(),
   };
 
   const res = await fetch("/api/business/me", {
@@ -269,5 +279,60 @@ productForm.addEventListener("submit", async (e) => {
   loadProducts();
 });
 
+// --- Reseñas ---
+const reviewsSummary = document.getElementById("reviews-summary");
+const reviewRows = document.getElementById("review-rows");
+
+function renderStars(rating) {
+  const rounded = Math.round(rating);
+  return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+}
+
+async function loadReviews() {
+  const res = await fetch("/api/business/reviews", { headers: authHeaders });
+  if (await handleAuthFailure(res)) return;
+  const { reviews } = await res.json();
+
+  if (!reviews.length) {
+    reviewsSummary.textContent = "Aún no tienes reseñas.";
+    reviewRows.innerHTML = `<tr><td colspan="5" class="loading">Aún no tienes reseñas.</td></tr>`;
+    return;
+  }
+
+  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  reviewsSummary.innerHTML = `<span class="stars">${renderStars(avg)}</span> ${avg.toFixed(1)} (${reviews.length} reseña${reviews.length === 1 ? "" : "s"})`;
+
+  reviewRows.innerHTML = reviews
+    .map(
+      (r) => `
+      <tr>
+        <td>${escapeHtml(r.author_name)}</td>
+        <td class="stars">${renderStars(r.rating)}</td>
+        <td>${escapeHtml(r.comment || "—")}</td>
+        <td>${formatDate(r.created_at)}</td>
+        <td><button class="btn btn-danger btn-sm" data-delete-review="${r.id}">Eliminar</button></td>
+      </tr>
+    `
+    )
+    .join("");
+
+  reviewRows.querySelectorAll("[data-delete-review]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("¿Eliminar esta reseña?")) return;
+      const res = await fetch(`/api/business/reviews/${btn.dataset.deleteReview}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      if (await handleAuthFailure(res)) return;
+      loadReviews();
+    });
+  });
+}
+
 loadStore();
 loadProducts();
+loadReviews();

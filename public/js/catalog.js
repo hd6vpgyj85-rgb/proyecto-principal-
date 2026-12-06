@@ -39,6 +39,7 @@ function renderProducts(products) {
             <span class="product-name">${escapeHtml(p.name)}</span>
             <p class="product-desc">${escapeHtml(p.description || "")}</p>
             <span class="product-price">${formatPrice(p.price)}</span>
+            <button type="button" class="btn btn-secondary btn-sm btn-add-cart" data-add="${p.id}">Agregar al carrito</button>
           </div>
         </div>
       `;
@@ -48,10 +49,15 @@ function renderProducts(products) {
   grid.querySelectorAll(".product-card").forEach((card) => {
     const openModal = () => {
       const p = products.find((x) => String(x.id) === card.dataset.id);
-      if (p) openProductModal(p, { businessName: p.business_name, businessSlug: p.business_slug });
+      if (p)
+        openProductModal(p, {
+          businessName: p.business_name,
+          businessSlug: p.business_slug,
+          businessWhatsapp: p.business_whatsapp,
+        });
     };
     card.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
+      if (e.target.closest("a, button")) return;
       openModal();
     });
     card.addEventListener("keydown", (e) => {
@@ -59,6 +65,29 @@ function renderProducts(products) {
         e.preventDefault();
         openModal();
       }
+    });
+  });
+
+  grid.querySelectorAll("[data-add]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const p = products.find((x) => String(x.id) === btn.dataset.add);
+      if (!p) return;
+      addToCart({
+        productId: String(p.id),
+        productName: p.name,
+        price: p.price,
+        businessSlug: p.business_slug,
+        businessName: p.business_name,
+        businessWhatsapp: p.business_whatsapp,
+      });
+      const original = btn.textContent;
+      btn.textContent = "Agregado ✓";
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.disabled = false;
+      }, 1200);
     });
   });
 }

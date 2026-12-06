@@ -10,8 +10,20 @@ create table if not exists businesses (
   email text unique not null,
   password_hash text not null,
   active boolean not null default true,
+  whatsapp text not null default '',
+  schedule text not null default '',
+  delivery_info text not null default '',
+  complaints_info text not null default '',
+  links text not null default '',
   created_at timestamptz not null default now()
 );
+
+-- Por si la tabla ya existía de antes de agregar estos campos.
+alter table businesses add column if not exists whatsapp text not null default '';
+alter table businesses add column if not exists schedule text not null default '';
+alter table businesses add column if not exists delivery_info text not null default '';
+alter table businesses add column if not exists complaints_info text not null default '';
+alter table businesses add column if not exists links text not null default '';
 
 create table if not exists products (
   id bigint generated always as identity primary key,
@@ -29,6 +41,17 @@ create table if not exists products (
 create index if not exists idx_products_business on products(business_id);
 create index if not exists idx_products_category on products(category);
 create index if not exists idx_products_active on products(active);
+
+create table if not exists reviews (
+  id bigint generated always as identity primary key,
+  business_id bigint not null references businesses(id) on delete cascade,
+  author_name text not null default 'Anónimo',
+  rating integer not null check (rating between 1 and 5),
+  comment text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_reviews_business on reviews(business_id);
 
 -- El backend accede siempre con la service_role key (nunca con la anon/publishable),
 -- así que le damos acceso total a las tablas de esta app.
